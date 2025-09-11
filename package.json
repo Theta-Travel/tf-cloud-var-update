@@ -1,7 +1,7 @@
 {
   "name": "tf-cloud0var-update",
   "description": "GitHub Actions Terraform Cloud Variable Update",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "incognos",
   "type": "module",
   "private": true,

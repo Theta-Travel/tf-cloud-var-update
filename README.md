@@ -1,8 +1,10 @@
 # Terraform Cloud Var Update Action
 
-Updates variables in any of your terraform workspaces
+Updates or creates variables in any of your terraform workspaces
 
 ## Usage
+
+You can choose not to create variables if they do not exist
 
 ### Inputs
 
@@ -11,6 +13,7 @@ Updates variables in any of your terraform workspaces
 - `tf_workspace` - your workspace name **(Required)**
 - `tf_url` - the url of your terraform remote instance. Default
   `app.terraform.io`
+- `create_var` - creates a var if it does not exist. Default: false
 - `vars` - multiline input with your vars _no spaces_ in the form of
   varname=varvalue **(Required)**
 

@@ -47434,12 +47434,19 @@ async function run() {
             required: false,
             trimWhitespace: true
         });
+        const createVar = coreExports.getBooleanInput('create_var', {
+            required: false,
+            trimWhitespace: true
+        });
         const vars = coreExports.getMultilineInput('vars', {
             required: true,
             trimWhitespace: true
         });
         if (tfUrl === '') {
             tfUrl = 'app.terraform.io';
+        }
+        if (createVar) {
+            coreExports.info('Creating variables');
         }
         if (vars.length === 0) {
             coreExports.setFailed('No variables to update');
@@ -47452,18 +47459,20 @@ async function run() {
             }
         };
         const axiosInstance = axios.create(axiosOptions);
-        const tfApiUrl = `https://${tfUrl}/api/v2/vars`;
+        const tfApiUrl = `https://${tfUrl}/api/v2`;
         const queryParams = {
             'filter[organization][name]': tfOrga,
             'filter[workspace][name]': tfWorkspace
         };
-        const response = await axiosInstance.get(tfApiUrl, { params: queryParams });
+        const response = await axiosInstance.get(`${tfApiUrl}/vars`, {
+            params: queryParams
+        });
         const workspaceVariables = response.data.data;
         for (const varLine of vars) {
             const [varName, varValue] = varLine.split('=');
             const variable = workspaceVariables.find((v) => v.attributes.key === varName);
             if (variable) {
-                await axiosInstance.patch(`${tfApiUrl}/${variable.id}`, {
+                await axiosInstance.patch(`${tfApiUrl}/vars/${variable.id}`, {
                     data: {
                         id: variable.id,
                         type: 'vars',
@@ -47475,7 +47484,38 @@ async function run() {
                 coreExports.info(`Variable ${varName} updated`);
             }
             else {
-                coreExports.setFailed(`Variable ${varName} not found`);
+                if (createVar) {
+                    const response = await axiosInstance.get(`${tfApiUrl}/organizations/${tfOrga}/workspaces/${tfWorkspace}`);
+                    const workspace = response.data.data;
+                    if (workspace) {
+                        await axiosInstance.post(`${tfApiUrl}/vars`, {
+                            data: {
+                                type: 'vars',
+                                attributes: {
+                                    key: varName,
+                                    value: varValue,
+                                    description: 'created by tf-cloud-var-update GH Action',
+                                    category: 'terraform'
+                                },
+                                relationships: {
+                                    workspace: {
+                                        data: {
+                                            type: 'workspaces',
+                                            id: workspace.id
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    else {
+                        coreExports.setFailed(`Workspace ${tfWorkspace} not found`);
+                    }
+                    coreExports.info(`Variable ${varName} created`);
+                }
+                else {
+                    coreExports.setFailed(`Variable ${varName} not found`);
+                }
             }
         }
     }
