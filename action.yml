@@ -1,23 +1,30 @@
-name: The name of your action here
-description: Provide a description here
-author: Your name or organization here
+name: tf-cloud-var-update
+description: Update a variable in a Terraform Cloud workspace
+author: incognos
 
 # Add your action's branding here. This will appear on the GitHub Marketplace.
 branding:
-  icon: heart
-  color: red
+  icon: upload-cloud
+  color: purple
 
 # Define your inputs here.
 inputs:
-  milliseconds:
-    description: Your input description here
+  tf_api_token:
+    description: The API token for the Terraform Cloud workspace
     required: true
-    default: '1000'
-
-# Define your outputs here.
-outputs:
-  time:
-    description: Your output description here
+  tf_workspace:
+    description: The  Terraform Cloud workspace
+    required: true
+  tf_orga:
+    description: The organization name of the Terraform Cloud workspace
+    required: true
+  tf_url:
+    description: The URL of the Terraform Cloud
+    required: false
+    default: app.terraform.io
+  vars:
+    description: The variables to update - multiline input (name=value)
+    required: true
 
 runs:
   using: node24
