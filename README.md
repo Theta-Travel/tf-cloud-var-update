@@ -19,10 +19,11 @@ You can choose not to create variables if they do not exist
 
 ```yaml
 name: Save vars to terraform cloud
-uses: theta-travel/tf-cloud-var-update@v1.0
+uses: theta-travel/tf-cloud-var-update@v1.1.0
 with:
   tf_api_token: ${{ secrets.TF_API_TOKEN }}
   tf_orga: 'MyGreatOrga'
+  create_var: true
   tf_workspace: 'MyAmazingWorkspace'
   vars: |
     var_1=var_value

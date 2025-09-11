@@ -21,7 +21,11 @@ inputs:
   tf_url:
     description: The URL of the Terraform Cloud
     required: false
-    default: app.terraform.io
+    default: 'app.terraform.io'
+  create_var:
+    description: Creates a variable if it does not exist
+    required: false
+    default: 'false'
   vars:
     description: The variables to update - multiline input (name=value)
     required: true
